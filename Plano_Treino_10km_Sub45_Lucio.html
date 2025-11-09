@@ -1,0 +1,304 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Plano 10km Sub-45 — Acompanhamento</title>
+<style>
+  :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; color:#111}
+  body{margin:0;padding:0;background:#f6f8fb}
+  header{background:#0b5; /* green-ish */}
+  header{background:linear-gradient(90deg,#064e3b,#059669); color:#fff;padding:14px 16px}
+  .container{max-width:980px;margin:14px auto;padding:12px}
+  h1{font-size:18px;margin:0 0 6px}
+  p.lead{margin:0 0 8px;font-size:13px;opacity:.95}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  button, .btn{background:#064e3b;color:#fff;border:0;padding:8px 10px;border-radius:8px;font-weight:600}
+  .btn.secondary{background:#e5e7eb;color:#111;font-weight:600}
+  .week{background:#fff;padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,.06);margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px;border-bottom:1px solid #efefef;text-align:left;vertical-align:middle}
+  th{background:#f3f4f6;font-weight:700;color:#111}
+  label.small{display:block;font-size:11px;color:#555}
+  input[type="text"], input[type="number"], textarea, select{width:100%;padding:6px;border:1px solid #e5e7eb;border-radius:6px;font-size:13px}
+  textarea{min-height:48px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:700px){.row{grid-template-columns:1fr}}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .small{font-size:12px;color:#444}
+  .favshoe{padding:6px 8px;border-radius:6px;background:#ecfccb;color:#166534;border:1px solid #bbf7d0}
+  footer{padding:12px;text-align:center;color:#666;font-size:13px}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .week-selector{display:flex;gap:6px;flex-wrap:wrap}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="container" style="display:flex;align-items:center">
+    <div>
+      <h1>Plano 10 km — Sub-45</h1>
+      <div class="small">Período: 11 nov → 14 dez • Meta: Sub‑45 (4:28/km)</div>
+    </div>
+    <div class="top-actions" style="margin-left:auto">
+      <button id="exportCsv">Exportar CSV</button>
+      <button id="reset" class="btn secondary">Resetar</button>
+      <button id="print" class="btn secondary">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <p class="lead">Abra este arquivo no celular e use para registrar <strong>ritmo real</strong>, <strong>FC média</strong> e <strong>sensação</strong> após cada treino. Os dados são salvos no navegador (localStorage) e permanecem no seu aparelho.</p>
+
+  <div class="controls">
+    <div class="week-selector" id="weekBtns"></div>
+    <div style="margin-left:auto" class="meta">
+      <div class="favshoe">Grafeno 3 — rápido</div>
+      <div class="favshoe" style="background:#dbeafe;color:#1e3a8a;border-color:#bfdbfe">Corre 4 — conforto</div>
+    </div>
+  </div>
+
+  <div id="weeksContainer"></div>
+
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button id="saveAll" class="btn">Salvar tudo</button>
+    <button id="clearNotes" class="btn secondary">Limpar campos visíveis</button>
+  </div>
+
+  <hr style="margin:16px 0"/>
+
+  <section style="background:#fff;padding:12px;border-radius:10px">
+    <h3 style="margin:0 0 8px">Guia rápido — o que comer antes do treino</h3>
+    <ul style="margin:6px 0 0 18px">
+      <li><strong>Manhã (jejum):</strong> Banana + 1 c. sopa aveia / mel.</li>
+      <li><strong>1h30–2h antes:</strong> Pão integral + ovo/queijo + fruta.</li>
+      <li><strong>30–45 min antes (rápido):</strong> Banana, tâmara ou gel.</li>
+      <li><strong>Hidratação:</strong> 300–500 ml água até 30 min antes.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  Arquivo local — dados salvos no seu celular. Gerado para Lucio. • Última atualização: 09/11/2025
+</footer>
+
+<script>
+(function(){
+  const weeks = {
+    1: [
+        ["Ter","6×600 m (1’30 rec trote)","4:00/km","Grafeno 3","Velocidade e técnica"],
+        ["Qua","6–7 km leve","5:10/km","Corre 4","Recuperação ativa"],
+        ["Sex","5 km ritmo contínuo","4:35/km","Grafeno 3","Ritmo controlado"],
+        ["Dom","9 km progressivo","5:15 → 4:35/km","Corre 4","Resistência"]
+    ],
+    2: [
+        ["Ter","5×800 m (2’ rec)","4:00/km","Grafeno 3","Trabalho de ritmo"],
+        ["Qua","7 km leve","5:00/km","Corre 4","Corrida conversável"],
+        ["Sex","6 km ritmo controlado","4:30–4:35/km","Grafeno 3","Sentir ritmo de prova"],
+        ["Dom","10 km progressivo","5:10 → 4:30/km","Corre 4","Volume principal"]
+    ],
+    3: [
+        ["Ter","4×1 km (2’ rec)","4:10/km","Grafeno 3","Sustentar ritmo forte"],
+        ["Qua","7 km leve","5:00/km","Corre 4","Recuperação"],
+        ["Sex","7 km ritmo-alvo","4:28/km","Grafeno 3","Simulação de prova"],
+        ["Dom","11 km progressivo","5:10 → 4:25/km","Corre 4","Longão de confiança"]
+    ],
+    4: [
+        ["Ter","3×1,5 km (2’ rec)","4:10/km","Grafeno 3","Ritmo firme, sem forçar"],
+        ["Qua","6 km leve","5:10/km","Corre 4","Volume baixo"],
+        ["Sex","5 km ritmo-alvo","4:28/km","Grafeno 3","Simulação total"],
+        ["Dom","9 km leve","5:10/km","Corre 4","Recuperação"]
+    ],
+    5: [
+        ["Seg","6 km leve","5:10/km","Corre 4","Soltar as pernas"],
+        ["Qua","3×400 m + 3 km leve","3:55/km","Grafeno 3","Ativação final"],
+        ["Sex","4 km leve","5:15/km","Corre 4","Pré-prova"],
+        ["Sáb","Prova 10 km","4:25–4:28/km","Grafeno 3","Prova-alvo – feche forte!"]
+    ]
+  };
+
+  const container = document.getElementById('weeksContainer');
+  const weekBtns = document.getElementById('weekBtns');
+
+  function el(tag, attrs={}, children=[]){
+    const e = document.createElement(tag);
+    for(let k in attrs) if(k!=='style') e.setAttribute(k, attrs[k]);
+    if(attrs.style) Object.assign(e.style, attrs.style);
+    (Array.isArray(children)?children:[children]).forEach(c => {
+      if(typeof c === 'string') e.appendChild(document.createTextNode(c));
+      else if(c) e.appendChild(c);
+    });
+    return e;
+  }
+
+  function buildWeek(k, data){
+    const card = el('div',{class:'week', 'data-week':k});
+    const title = el('h2',{},[`Semana ${k}`]);
+    title.style.fontSize='16px';
+    title.style.margin='0 0 8px';
+    card.appendChild(title);
+
+    const table = el('table');
+    const thead = el('thead');
+    const trh = el('tr');
+    ['Dia','Treino','Ritmo alvo','Tênis','Observações','Ritmo real','FC média','Sensação'].forEach(t => {
+      const th=el('th',{},t);
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh);
+    table.appendChild(thead);
+
+    const tbody = el('tbody');
+    data.forEach((row, idx) => {
+      const tr = el('tr');
+      // text cols
+      row.slice(0,5).forEach(txt => {
+        const td = el('td',{},txt);
+        tr.appendChild(td);
+      });
+      // inputs
+      const rhythmInput = el('input',{type:'text','data-key':`w${k}r${idx}`});
+      const fcInput = el('input',{type:'text','data-key':`w${k}f${idx}`});
+      const sensInput = el('textarea',{'data-key':`w${k}s${idx}`});
+      const td1 = el('td',{},rhythmInput);
+      const td2 = el('td',{},fcInput);
+      const td3 = el('td',{},sensInput);
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    card.appendChild(table);
+
+    // buttons per week
+    const actions = el('div', {style:'display:flex;gap:8px;margin-top:8px'});
+    const saveBtn = el('button', {class:'btn'}, 'Salvar semana');
+    saveBtn.addEventListener('click', () => saveWeek(k));
+    const loadBtn = el('button', {class:'btn secondary'}, 'Carregar semana');
+    loadBtn.addEventListener('click', () => loadWeek(k));
+    actions.appendChild(saveBtn);
+    actions.appendChild(loadBtn);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  // build UI
+  Object.keys(weeks).forEach(k => {
+    const btn = el('button',{class:'btn secondary','data-week':k}, `Semana ${k}`);
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.week').forEach(x => x.classList.add('hidden'));
+      const w = document.querySelector(`.week[data-week='${k}']`);
+      if(w) w.classList.remove('hidden');
+    });
+    weekBtns.appendChild(btn);
+    container.appendChild(buildWeek(k, weeks[k]));
+  });
+
+  // show first week only by default
+  document.querySelectorAll('.week').forEach(x => x.classList.add('hidden'));
+  document.querySelector(".week[data-week='1']").classList.remove('hidden');
+
+  // storage helpers
+  const STORAGE_KEY = 'plano10k_sub45_lucio_v1';
+
+  function saveWeek(k){
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const weekData = {};
+    document.querySelectorAll(`.week[data-week='${k}'] [data-key]`).forEach(inp => {
+      weekData[inp.getAttribute('data-key')] = inp.value;
+    });
+    data['w'+k] = weekData;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    alert('Semana '+k+' salva no dispositivo.');
+  }
+
+  function loadWeek(k){
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const weekData = data['w'+k] || {};
+    document.querySelectorAll(`.week[data-week='${k}'] [data-key]`).forEach(inp => {
+      inp.value = weekData[inp.getAttribute('data-key')] || '';
+    });
+    alert('Semana '+k+' carregada.');
+  }
+
+  // load all on start if present
+  (function loadAll(){
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    Object.keys(data).forEach(k => {
+      const weekNum = k.replace('w','');
+      const weekData = data[k];
+      Object.keys(weekData).forEach(key => {
+        const elKey = document.querySelector(`[data-key='${key}']`);
+        if(elKey) elKey.value = weekData[key];
+      });
+    });
+  })();
+
+  // global save
+  document.getElementById('saveAll').addEventListener('click', () => {
+    const data = {};
+    document.querySelectorAll('[data-key]').forEach(inp => {
+      const wk = inp.getAttribute('data-key').match(/^w(\d+)/)[1];
+      data['w'+wk] = data['w'+wk] || {};
+      data['w'+wk][inp.getAttribute('data-key')] = inp.value;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    alert('Tudo salvo no dispositivo.');
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    if(confirm('Apagar todos os registros salvos no dispositivo?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      document.querySelectorAll('[data-key]').forEach(i => i.value='');
+      alert('Dados removidos.');
+    }
+  });
+
+  document.getElementById('clearNotes').addEventListener('click', () => {
+    document.querySelectorAll('[data-key]').forEach(i => i.value='');
+  });
+
+  document.getElementById('print').addEventListener('click', () => window.print());
+
+  // export CSV
+  document.getElementById('exportCsv').addEventListener('click', () => {
+    const headers = ['Semana','Dia','Treino','Ritmo Alvo','Tênis','Observações','Ritmo Real','FC Média','Sensação'];
+    const rows = [headers];
+    Object.keys(weeks).forEach(wk => {
+      weeks[wk].forEach((row, idx) => {
+        const keyR = `w${wk}r${idx}`;
+        const keyF = `w${wk}f${idx}`;
+        const keyS = `w${wk}s${idx}`;
+        const rr = (localStorage.getItem(STORAGE_KEY) && JSON.parse(localStorage.getItem(STORAGE_KEY))['w'+wk] && JSON.parse(localStorage.getItem(STORAGE_KEY))['w'+wk][keyR]) || '';
+        const ff = (localStorage.getItem(STORAGE_KEY) && JSON.parse(localStorage.getItem(STORAGE_KEY))['w'+wk] && JSON.parse(localStorage.getItem(STORAGE_KEY))['w'+wk][keyF]) || '';
+        const ss = (localStorage.getItem(STORAGE_KEY) && JSON.parse(localStorage.getItem(STORAGE_KEY))['w'+wk] && JSON.parse(localStorage.getItem(STORAGE_KEY))['w'+wk][keyS]) || '';
+        rows.push([wk, row[0], row[1], row[2], row[3], row[4], rr, ff, ss]);
+      });
+    });
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Plano10k_Sub45_Registro.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  // touch-friendly: focus first input when week opened
+  document.querySelectorAll('.btn.secondary').forEach(b => {
+    b.addEventListener('touchstart', ()=>{});
+  });
+
+})();
+</script>
+</body>
+</html>
